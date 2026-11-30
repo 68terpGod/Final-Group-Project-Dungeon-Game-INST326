@@ -1,5 +1,6 @@
 import random
 import string 
+from errors import InvalidMoveErrors
 
 class Room:
     def __init__(self, room_id, description, exits, contents, encounter_slot):
@@ -87,16 +88,91 @@ class Encounter:
 
 class Floor:
     def __init(self, number, name, rooms, start_room, time_limit, boss):
-        pass
+        """Initializes the floor class. The floor class will be used to represent
+        one of the three levels integrated into the game.
+        
+        Args:
+            number: int representing which floor this instance represents (1, 2, 3)
+            name: (str) name of the floor, such as "The Drowned Vaults"
+            rooms: a dictionary of the (room direction: room id)
+            start_room: (str) the ID of the room in which the player arrives
+            time_limit: (int) time limit for the floor (180, 150, 120)
+            boss: (Bool) An encounter only found on floor 3
+        """
+        self.number = number
+        self.name = name
+        self.rooms = rooms
+        self.start_room = start_room
+        self.time_limit = time_limit
+        self.boss = boss
     
     def get_room(self, room_id):
-        pass
+        """returns the room with the inputted ID if it is in self.rooms for this floor
+        
+        Args:
+            room_id: (str) the ID for the room that the user is searching for
+            
+        Returns: The key of the room with the matching id, represented by direction (north, south, east, west)
+        """
+        if room_id not in self.rooms:
+            raise KeyError(
+                f"Floor {self.number} has no room with the ID '{room_id}'. "
+                f"Check the exits in floors.json"
+                )
+        return self.rooms[room_id]
+                
     
     def move(self, player, direction):
-        pass
+        """Checks that the room the player is currently in has an exit in that direction
+        
+        Args: 
+            player: instance of the player class that the user is playing on.
+            direction: (str) The direction the user wants to move (north, south, east, west)
+        
+        Returns: 
+            Room: the room that the player moved into
+            
+        Raises:
+            InvalidMoveError: An error still to be coded in error.py. Raises if the current room has 
+            no exit in that direction. The player's position will not change.
+        """
+        direction = direction.strip().lower()
+        current = self.get_room(player.current_room)
+        if direction not in current.exits:
+            available = ", ".join(current.exits) or "none"
+            raise InvalidMoveError(
+                f"You cann't go {direction} from here. Exits: {available}."
+            )
+        new_room = self.get_room(current.exits[direction])
+        player.current_room = new_room.room_id
+        new_room.visited = True
+        return new_room
     
     def can_descend(self, player):
-        pass
+        """Checks if the player is standing in the stairs room with the key to the next floor.
+        
+        Args: 
+            Player: instance of the player class
+            
+        Returns: 
+            A boolean that represents if the player is able to move to the next floor
+        """
+        current = self.get_room(player.current_room)
+        if current.contents != "stairs":
+            return False
+        if not player.has_key:
+            return False
+        if self.boss is not None and not self.boss_defeated:
+            return False
+        return True  
     
     def rooms_explored(self):
-        pass
+        """Used by the end screen and the map command. Shows the user how many rooms they have visited
+        on this floor.
+        
+        Returns:
+            tuple: represents how many rooms they have visited compared to how many rooms there are. Ex. (5, 8)
+        """
+        visited = sum( 1 for room in self.rooms.values() if room.visited)
+        total = len(self.rooms)
+        return (visited, total)
