@@ -1,0 +1,21 @@
+[
+    {
+        "number": 1,
+        "name": "The Drowned Vaults",
+        "start_room": "F1_R1",
+        "time_limit": 180,
+        "boss": null,
+        "rooms": [
+            {
+                "room_id": "F1_R1",
+                "description": "A dark entrance hall with damp stone walls.",
+                "exits": {
+                    "east": "F1_R2"
+                    
+                }, 
+                "contents": [],
+                "encounter_slot": false
+            }
+        ]
+    }
+]
