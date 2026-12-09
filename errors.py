@@ -1,5 +1,3 @@
-"""Custom exception classes for dungeon gameplay and player actions."""
-
 
 class InvalidMoveError(Exception):
     """Raised when a player tries to move in an unavailable direction.
@@ -8,7 +6,7 @@ class InvalidMoveError(Exception):
     Claimed techniques: none
 
     Args:
-        .
+        message (str): Explains why the move failed, e.g. "You can't go north from here. Exits: east."
 
     Returns:
         None.
@@ -22,8 +20,8 @@ class InvalidItemError(Exception):
     Claimed techniques: none
 
     Args:
-        
-
+        message (str): Explains what went wrong, e.g. "Item 'potion' is not in inventory."
+    
     Returns:
         None.
     """
