@@ -1,5 +1,20 @@
 def target_difficulty(floor_number, streak, lives, time_left, time_limit):
-    """Computes the target difficulty (1-8) from the proposal's rules."""
+    """Computes the target difficulty from the proposal's rules.
+
+    Starts at floor_number * 2, adds 1 for a streak of 3 or more and another 1
+    for 5 or more, subtracts 1 at one life left and 1 when under 25% of the
+    time is left, then keeps the result between 1 and 8.
+
+    Args:
+        floor_number (int): The current floor (1, 2 or 3).
+        streak (int): The player's current win streak.
+        lives (int): The player's lives left.
+        time_left (int): Seconds left on the floor timer.
+        time_limit (int): The floor's full time limit in seconds.
+
+    Returns:
+        int: The target difficulty, from 1 to 8.
+    """
     target = floor_number * 2
     target += 1 if streak >= 3 else 0
     target += 1 if streak >= 5 else 0
