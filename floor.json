@@ -9,11 +9,36 @@
             {
                 "room_id": "F1_R1",
                 "description": "A dark entrance hall with damp stone walls.",
-                "exits": {
-                    "east": "F1_R2"
-                    
-                }, 
+                "exits": {"east": "F1_R2", "north": "F1_R3"},
                 "contents": [],
+                "encounter_slot": false
+            },
+            {
+                "room_id": "F1_R2",
+                "description": "A flooded corridor. Something splashes in the dark ahead.",
+                "exits": {"west": "F1_R1", "east": "F1_R4"},
+                "contents": [],
+                "encounter_slot": true
+            },
+            {
+                "room_id": "F1_R3",
+                "description": "A side vault. Gold glints between loose floor tiles.",
+                "exits": {"south": "F1_R1"},
+                "contents": ["treasure", "potion", "trap"],
+                "encounter_slot": false
+            },
+            {
+                "room_id": "F1_R4",
+                "description": "A guard room. A rusted key hangs on the wall.",
+                "exits": {"west": "F1_R2", "north": "F1_R5"},
+                "contents": ["key"],
+                "encounter_slot": true
+            },
+            {
+                "room_id": "F1_R5",
+                "description": "A spiral stairwell leading down into the dark.",
+                "exits": {"south": "F1_R4"},
+                "contents": ["stairs"],
                 "encounter_slot": false
             }
         ]
