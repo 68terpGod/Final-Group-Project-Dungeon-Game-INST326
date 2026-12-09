@@ -57,20 +57,20 @@ class Player:
         self.current_room = current_room
         self.has_key = has_key
         
-        @property
-        def sword(self):
-            """Returns whether the player currently carries a sword
+    @property
+    def sword(self):
+        """Returns whether the player currently carries a sword
             
-            Primary Author: Zachary Levin
-            Claimed techniques: 1
+        Primary Author: Zachary Levin
+        Claimed techniques: 1
         
-            Args:
-                None.
+        Args:
+            None.
 
-            Returns:
-                bool: True if 'sword' is in inventory, otherwise False.
-            """
-            return True if "sword" in self.inventory else False
+        Returns:
+            bool: True if 'sword' is in inventory, otherwise False.
+        """
+        return True if "sword" in self.inventory else False
     
     def __str__(self):
         """Return a readable summary of the player's current state.
@@ -105,6 +105,17 @@ class Player:
             self.lives -= 1
         self.streak = 0
         return self.lives
+    
+    def record_win(self):
+        """
+        Add one to the win streak and update best_streak.
+        
+        Returns: 
+            int: the updated version of the streak (self.streak + 1)
+        """
+        self.streak += 1
+        self.best_streak = max(self.streak, self.best_streak)
+        return self.streak
     
     def add_points(self, base):
         """Apply the streak multiplier to base points and update total score.
