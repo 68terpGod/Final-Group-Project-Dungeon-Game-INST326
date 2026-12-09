@@ -1,0 +1,245 @@
+"""Game rules: connects the player, floors, timer and encounter director."""
+
+import random
+import time
+
+import director
+from errors import InvalidItemError, InvalidMoveError
+from timer import Timer
+
+DIRECTIONS = {"north", "south", "east", "west"}
+
+
+class Game:
+    def __init__(self, player, floors, encounters, rng=None, clock=time.monotonic):
+        """Sets up a new game on floor 1.
+
+        Args:
+            player (Player): The player.
+            floors (list[Floor]): The floors, from data.load_floors().
+            encounters (list[Encounter]): All encounters, from data.load_encounters().
+            rng (random.Random or None): Used for every roll. Pass a seeded one
+                for a repeatable demo.
+            clock (callable): Time function for the Timer. Tests pass a fake clock.
+
+        Returns:
+            None.
+        """
+        self.player = player
+        self.floors = floors
+        self.encounters = encounters
+        self.used_encounters = set()
+        self.rng = rng or random.Random()
+        self.current_floor = 0
+        self.timer = Timer(self.floor.time_limit, clock)
+        self.pending = None          # the monster currently blocking the player
+        self.over = False
+        self.won = False
+        self.player.current_room = self.floor.start_room
+        self.floor.get_room(self.floor.start_room).visited = True
+
+    @property
+    def floor(self):
+        """The floor the player is on.
+
+        Args:
+            None.
+
+        Returns:
+            Floor: The current floor.
+        """
+        return self.floors[self.current_floor]
+
+    def start(self):
+        """Builds the messages shown when a floor starts.
+
+        Args:
+            None.
+
+        Returns:
+            list[str]: The floor banner and the start room's description.
+        """
+        return [f"=== Floor {self.floor.number}: {self.floor.name} "
+                f"({self.floor.time_limit}s) ===",
+                self.floor.get_room(self.player.current_room).describe()]
+
+    def check_time(self):
+        """If the floor timer ran out, takes a life and restarts the timer.
+
+        Args:
+            None.
+
+        Returns:
+            list[str]: A "TIME'S UP" message, or an empty list if time is left.
+        """
+        if not self.timer.expired():
+            return []
+        self.player.lose_life()
+        self.timer.reset()
+        return ["TIME'S UP! You lose a life and the timer restarts."]
+
+    def handle_command(self, command, arg=None):
+        """Runs one parsed command after checking the timer.
+
+        Args:
+            command (str): The command from main.parse_command(), e.g. "north" or "fight".
+            arg (str or None): The command's argument, e.g. "potion" for "use".
+
+        Returns:
+            list[str]: The messages to print.
+        """
+        messages = self.check_time()
+        if self.player.lives > 0:
+            messages += self._dispatch(command, arg)
+        if self.player.lives <= 0:
+            self.over = True
+            messages.append("You have no lives left. GAME OVER.")
+        return messages
+
+    def _dispatch(self, command, arg):
+        """Runs the method that matches the command.
+
+        Args:
+            command (str): The parsed command.
+            arg (str or None): The command's argument.
+
+        Returns:
+            list[str]: The messages to print.
+        """
+        if command == "quit":
+            self.over = True
+            return ["You give up and flee the dungeon."]
+        if command == "help":
+            return ["Commands: north/south/east/west, look, map, inventory, "
+                    "use potion, fight, sneak, descend, quit"]
+        if command == "look":
+            return [self.floor.get_room(self.player.current_room).describe()]
+        if command == "map":
+            visited, total = self.floor.rooms_explored()
+            return [f"Floor {self.floor.number}: explored {visited}/{total} rooms."]
+        if command == "inventory":
+            items = ", ".join(self.player.inventory) or "empty"
+            key = "yes" if self.player.has_key else "no"
+            return [f"Inventory: {items}. Key: {key}."]
+        if command == "use":
+            try:
+                return [self.player.use_item(arg or "")]
+            except InvalidItemError as error:
+                return [str(error)]
+        if command == "unknown":
+            return ["I don't understand that. Type help."]
+        if command in ("fight", "sneak"):
+            if self.pending is None:
+                return ["There is nothing here to " + command + "."]
+            return self.fight() if command == "fight" else self.sneak()
+        if self.pending is not None:
+            return [f"The {self.pending.name} blocks your way! Type fight or sneak."]
+        if command in DIRECTIONS:
+            try:
+                room = self.floor.move(self.player, command)
+            except InvalidMoveError as error:
+                return [str(error)]
+            return self.enter_room(room)
+        if command == "descend":
+            return self.descend()
+        return ["I don't understand that. Type help."]
+
+    def enter_room(self, room):
+        """Describes the room, applies its contents and may start an encounter.
+
+        Args:
+            room (Room): The room the player just entered.
+
+        Returns:
+            list[str]: The room description and what happened there.
+        """
+        messages = [room.describe()]
+        messages += room.take_contents(self.player)
+        if room.encounter_slot and self.player.lives > 0:
+            room.encounter_slot = False
+            monster = director.choose_encounter(
+                self.floor.number, self.player, self.timer.remaining(),
+                self.floor.time_limit, self.encounters, self.used_encounters)
+            if monster is not None:
+                self.pending = monster
+                messages.append(f"A {monster.name} (difficulty {monster.difficulty}, "
+                                f"reward {monster.reward}) blocks the way! "
+                                f"Type fight or sneak.")
+        return messages
+
+    def fight(self, extra_difficulty=0):
+        """Resolves a fight with the pending monster and updates the player.
+
+        Args:
+            extra_difficulty (int): Added to the monster's difficulty
+                (1 after a failed sneak).
+
+        Returns:
+            list[str]: The result of the fight.
+        """
+        monster, self.pending = self.pending, None
+        roll = self.rng.randint(1, 10)
+        result = monster.resolve_fight(self.player, roll, extra_difficulty)
+        if result == "win":
+            self.player.record_win()
+            before = self.player.score
+            self.player.add_points(monster.reward)
+            return [f"You rolled {roll} and defeated the {monster.name}! "
+                    f"+{self.player.score - before} points "
+                    f"(streak {self.player.streak})."]
+        self.player.lose_life()
+        return [f"You rolled {roll} and lost to the {monster.name}. "
+                f"You lose a life and your streak resets."]
+
+    def sneak(self):
+        """Tries to sneak past the pending monster; a failed sneak starts a harder fight.
+
+        Args:
+            None.
+
+        Returns:
+            list[str]: The result of the sneak, plus the fight if caught.
+        """
+        roll = self.rng.randint(1, 11)
+        if self.pending.resolve_sneak(self.player, roll) == "escaped":
+            name, self.pending = self.pending.name, None
+            return [f"You rolled {roll} and slipped past the {name}. "
+                    f"Safe, but no points."]
+        return ([f"You rolled {roll}. The {self.pending.name} spots you! "
+                 f"It attacks (+1 difficulty)."] + self.fight(extra_difficulty=1))
+
+    def descend(self):
+        """Goes down the stairs if the player is allowed to.
+
+        Args:
+            None.
+
+        Returns:
+            list[str]: Why the player can't descend, or the next floor's messages.
+        """
+        room = self.floor.get_room(self.player.current_room)
+        if "stairs" not in room.contents:
+            return ["There are no stairs here."]
+        if not self.floor.can_descend(self.player):
+            return ["The stairwell gate is locked. You need this floor's key."]
+        return self.next_floor()
+
+    def next_floor(self):
+        """Moves to the next floor and restarts the timer, or wins the game.
+
+        Args:
+            None.
+
+        Returns:
+            list[str]: The next floor's opening messages, or the win message.
+        """
+        if self.current_floor + 1 >= len(self.floors):
+            self.won = True
+            self.over = True
+            return [f"Floor {self.floor.number} cleared! That was the last floor loaded, so you escape the dungeon."]
+        self.current_floor += 1
+        self.player.has_key = False
+        self.player.current_room = self.floor.start_room
+        self.floor.get_room(self.floor.start_room).visited = True
+        self.timer.reset(self.floor.time_limit)
+        return self.start()
