@@ -1,0 +1,10 @@
+[
+    {"name": "Giant Rat", "difficulty": 1, "reward": 50, "alertness": 3, "floors": [1]},
+    {"name": "Goblin", "difficulty": 2, "reward": 100, "alertness": 5, "floors": [1, 2]},
+    {"name": "Drowned Sentry", "difficulty": 3, "reward": 150, "alertness": 6, "floors": [1, 2]},
+    {"name": "Cave Troll", "difficulty": 4, "reward": 200, "alertness": 7, "floors": [1, 2, 3]},
+    {"name": "Bone Knight", "difficulty": 5, "reward": 250, "alertness": 6, "floors": [2, 3]},
+    {"name": "Minotaur", "difficulty": 6, "reward": 300, "alertness": 8, "floors": [2, 3]},
+    {"name": "Ash Wraith", "difficulty": 7, "reward": 350, "alertness": 9, "floors": [3]},
+    {"name": "The Hollow King", "difficulty": 8, "reward": 500, "alertness": 10, "floors": [3], "is_boss": true}
+]
