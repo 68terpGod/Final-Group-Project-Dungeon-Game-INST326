@@ -1,6 +1,5 @@
 import random
-import string 
-from errors import InvalidMoveErrors
+from errors import InvalidMoveError
 
 class Room:
     def __init__(self, room_id, description, exits, contents, encounter_slot):
@@ -16,23 +15,52 @@ class Room:
         self.room_id = room_id
         self.description = description
         self.exits = exits
-        self.contents = contents
+        self.contents = list(contents) if contents else []
         self.encounter_slot = encounter_slot
         self.visited = False
     
     def describe(self):
-        """Decribes the room to the player when they enter it
-        
+        """Describes the room to the player when they enter it.
+
         Returns:
-            a String with the decription, any visible contents of the room, and the number of exits and which direction they are in
+            a string with the description, the visible contents and the exits
         """
-        description_choices = ["The Drowned Vaults: Flooded halls where something knocks behind a sealed door.", "The Bone Orchard: A cavern of bone trees that whisper your name.", "The Clockwork Undercroft: A brass maze whose walls shift every hour.", "The Hollow Throne: A dwarven hall where every torch bends toward an empty throne.", "The Fungal Deep: Giant glowing mushrooms with spores that cause hallucinations.", "The Frozen Oubliette: An ice prison whose frozen inmates watch you pass.", "The Library of Ash: Burned books guarded by ghostly librarians who demand silence.", "The Sunken Cathedral: A buried temple full of kneeling statues that weren't there before.", "The Gullet: The acid-slick stomach of a sleeping beast.", "The Mirror Labyrinth: Silver halls where reflections sometimes move on their own."]
-        description_choice = random.choice(description_choices)
-        exits = list(self.exits.keys())
-        return f"{description_choice} Contents: {self.contents}, Exits: {exits}."
+        visible = [item for item in self.contents if item != "trap"]
+        contents = ", ".join(visible) if visible else "nothing"
+        exits = ", ".join(self.exits) if self.exits else "none"
+        return f"{self.description}\n  You see: {contents}\n  Exits: {exits}"
     
-    def take_contents(self):
-        pass
+    def take_contents(self, player):
+        """Applies the room's contents to the player and removes picked-up items.
+
+        key -> player.has_key, potion/sword -> inventory, treasure -> 50 points,
+        trap -> lose a life (a trap only fires once). Stairs stay in the room.
+
+        Args:
+            player: the Player who entered the room
+
+        Returns:
+            list[str]: one message per thing that happened
+        """
+        messages = []
+        remaining = []
+        for item in self.contents:
+            if item == "key":
+                player.has_key = True
+                messages.append("You pick up the floor KEY.")
+            elif item in ("potion", "sword"):
+                player.inventory.append(item)
+                messages.append(f"You pick up a {item}.")
+            elif item == "treasure":
+                player.add_points(50)
+                messages.append("You find treasure! +50 base points.")
+            elif item == "trap":
+                player.lose_life()
+                messages.append("A TRAP springs! You lose a life.")
+            else:
+                remaining.append(item)
+        self.contents = remaining
+        return messages
         
 class Encounter:
     def __init__(self, name, difficulty, reward, alertness, floors, is_boss):
@@ -53,41 +81,41 @@ class Encounter:
         self.floors = floors
         self.is_boss = is_boss
         
-    def resolve_fight(self, Player, roll = None):
-        """rolls a number from 1-10. Adds 1 if the player has a sword in their inventory
-           The player wins if the total is greater than the difficulty. 
-           
-           Args: the player instance that is in the dungeon
-           
-           Return: 
-                A string: "win" or "lose". This methods doesn't change anything with the player. 
-        """
-        strength = random.randint(1, 10)
-        if Player.sword:
-            strength += 1
-        if self.difficulty > strength:
-            return "win"
-        else: return "lose"
-        
-    def resolve_sneak(self, Player, roll = None):
-        """Virtually rolls a number 1-11. If the number rolled is higher than alertness,
-        then the player will sneak by the monster and avoid a fight. Bosses can't be snuck 
-        past and will return "caught" if the player tries to sneak by
-        
+    def resolve_fight(self, player, roll=None, extra_difficulty=0):
+        """Rolls a number from 1-10 and adds 1 if the player has a sword.
+        The player wins if the total is greater than the difficulty.
+
         Args:
-            Player: an instance of the Player class that the user is controlling
-           
-        Returns: 
-            A string "escaped" or "caught" depending on the success of the roll. 
-            If caught, the game starts a fight with +1 difficulty
+            player: the Player in the dungeon
+            roll: optional fixed roll (used by tests and seeded games)
+            extra_difficulty: added to difficulty, e.g. +1 after a failed sneak
+
+        Returns:
+            A string: "win" or "lose". This method doesn't change the player.
         """
-        sneak = random.randint(1, 11)
-        if self.alertness > sneak:
+        strength = roll if roll is not None else random.randint(1, 10)
+        if player.sword:
+            strength += 1
+        return "win" if strength > self.difficulty + extra_difficulty else "lose"
+        
+    def resolve_sneak(self, player, roll=None):
+        """Rolls a number 1-11. If the roll is at least the monster's alertness,
+        the player sneaks past. Bosses can't be snuck past.
+
+        Args:
+            player: the Player in the dungeon
+            roll: optional fixed roll (used by tests and seeded games)
+
+        Returns:
+            A string "escaped" or "caught". If caught, the game starts a fight with +1 difficulty
+        """
+        if self.is_boss:
             return "caught"
-        else: return "escaped"
+        sneak = roll if roll is not None else random.randint(1, 11)
+        return "caught" if self.alertness > sneak else "escaped"
 
 class Floor:
-    def __init(self, number, name, rooms, start_room, time_limit, boss):
+    def __init__(self, number, name, rooms, start_room, time_limit, boss):
         """Initializes the floor class. The floor class will be used to represent
         one of the three levels integrated into the game.
         
@@ -105,6 +133,7 @@ class Floor:
         self.start_room = start_room
         self.time_limit = time_limit
         self.boss = boss
+        self.boss_defeated = False
     
     def get_room(self, room_id):
         """returns the room with the inputted ID if it is in self.rooms for this floor
@@ -117,7 +146,7 @@ class Floor:
         if room_id not in self.rooms:
             raise KeyError(
                 f"Floor {self.number} has no room with the ID '{room_id}'. "
-                f"Check the exits in floors.json"
+                f"Check the exits in floor.json"
                 )
         return self.rooms[room_id]
                 
@@ -141,7 +170,7 @@ class Floor:
         if direction not in current.exits:
             available = ", ".join(current.exits) or "none"
             raise InvalidMoveError(
-                f"You cann't go {direction} from here. Exits: {available}."
+                f"You can't go {direction} from here. Exits: {available}."
             )
         new_room = self.get_room(current.exits[direction])
         player.current_room = new_room.room_id
@@ -158,7 +187,7 @@ class Floor:
             A boolean that represents if the player is able to move to the next floor
         """
         current = self.get_room(player.current_room)
-        if current.contents != "stairs":
+        if "stairs" not in current.contents:
             return False
         if not player.has_key:
             return False
