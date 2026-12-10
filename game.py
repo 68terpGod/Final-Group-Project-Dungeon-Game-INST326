@@ -163,6 +163,7 @@ class Game:
             if monster is not None:
                 self.pending = monster
                 messages.append(f"A {monster.name} (difficulty {monster.difficulty}, "
+                                f"alertness {monster.alertness}, "
                                 f"reward {monster.reward}) blocks the way! "
                                 f"Type fight or sneak.")
         return messages
