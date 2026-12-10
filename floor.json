@@ -42,5 +42,49 @@
                 "encounter_slot": false
             }
         ]
+    },
+{
+        "number": 2,
+        "name": "The Abandoned Crypts",
+        "start_room": "F2_R1",
+        "time_limit": 140,
+        "boss": null,
+        "rooms": [
+            {
+                "room_id": "F2_R1",
+                "description": "An ancient stone chamber lined with crumbling statues.",
+                "exits": {"east": "F2_R2", "south": "F2_R3"},
+                "contents": [],
+                "encounter_slot": false
+            },
+            {
+                "room_id": "F2_R2",
+                "description": "A narrow burial passage. Faint whispers echo behind the walls.",
+                "exits": {"west": "F2_R1", "north": "F2_R4"},
+                "contents": ["treasure", "trap"],
+                "encounter_slot": true
+            },
+            {
+                "room_id": "F2_R3",
+                "description": "A forgotten burial chamber filled with broken sarcophagi.",
+                "exits": {"north": "F2_R1", "east": "F2_R4"},
+                "contents": ["potion", "treasure"],
+                "encounter_slot": false
+            },
+            {
+                "room_id": "F2_R4",
+                "description": "A sealed crypt entrance. An iron door blocks the northern passage.",
+                "exits": {"south": "F2_R2", "west": "F2_R3", "north": "F2_R5"},
+                "contents": ["key"],
+                "encounter_slot": true
+            },
+            {
+                "room_id": "F2_R5",
+                "description": "A massive underground chamber illuminated by eerie blue flames.",
+                "exits": {"south": "F2_R4"},
+                "contents": ["treasure", "stairs"],
+                "encounter_slot": false
+            }
+        ]
     }
 ]
