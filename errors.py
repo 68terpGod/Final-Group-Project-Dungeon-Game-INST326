@@ -25,3 +25,13 @@ class InvalidItemError(Exception):
     Returns:
         None.
     """
+
+class InvalidFloorError(Exception):
+    """Raised when a floor in floor.json is unplayable (unreachable rooms, no key, no way to finish).
+
+    Args:
+        message (str): Lists everything wrong with the floor.
+
+    Returns:
+        None.
+    """

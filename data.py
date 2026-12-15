@@ -24,6 +24,7 @@ def load_floors(path="floor.json", encounters=None):
 
     Raises:
         KeyError: if an exit points to a room that doesn't exist
+        InvalidFloorError: if a floor fails Floor.validate() or names a boss that doesn't exist
     """
     with open(path, "r", encoding="utf-8") as file:
         map_data = json.load(file)
@@ -48,12 +49,19 @@ def load_floors(path="floor.json", encounters=None):
                     raise KeyError(f"{room.room_id} exit '{direction}' points to missing room {target}")
 
         boss_name = floor_data.get("boss")
-        floors.append(Floor(
+        boss = by_name.get(boss_name) if boss_name else None
+        if boss_name and encounters is not None and boss is None:
+            raise InvalidFloorError(
+                f"Floor {floor_data['number']} names the boss '{boss_name}', "
+                f"but there is no encounter with that name.")
+        floor = Floor(
             floor_data["number"],
             floor_data["name"],
             rooms,
             floor_data["start_room"],
             floor_data["time_limit"],
-            by_name.get(boss_name) if boss_name else None,
-        ))
+            boss,
+        )
+        floor.validate(has_boss=bool(boss_name))
+        floors.append(floor)
     return sorted(floors, key=lambda f: f.number)
