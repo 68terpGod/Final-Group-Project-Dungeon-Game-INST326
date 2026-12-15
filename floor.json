@@ -38,7 +38,7 @@
                 "room_id": "F1_R5",
                 "description": "A spiral stairwell leading down into the dark. (type descend to go down the stairs)",
                 "exits": {"south": "F1_R4"},
-                "contents": ["stairs"],
+                "contents": ["stairs", "smokebomb"],
                 "encounter_slot": false
             }
         ]
@@ -62,13 +62,13 @@
                 "description": "A narrow burial passage. Faint whispers echo behind the walls.",
                 "exits": {"west": "F2_R1", "north": "F2_R4"},
                 "contents": ["treasure", "trap"],
-                "encounter_slot": true
+                "encounter_slot": false
             },
             {
                 "room_id": "F2_R3",
                 "description": "A forgotten burial chamber filled with broken sarcophagi.",
                 "exits": {"north": "F2_R1", "east": "F2_R4"},
-                "contents": ["potion", "treasure"],
+                "contents": ["potion", "smokebomb"],
                 "encounter_slot": false
             },
             {

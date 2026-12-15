@@ -48,7 +48,7 @@ class Room:
             if item == "key":
                 player.has_key = True
                 messages.append("You pick up the floor KEY.")
-            elif item in ("potion", "sword"):
+            elif item in ("potion", "sword", "smokebomb"):
                 player.inventory.append(item)
                 messages.append(f"You pick up a {item}.")
             elif item == "treasure":

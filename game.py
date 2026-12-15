@@ -111,7 +111,7 @@ class Game:
             return ["You give up and flee the dungeon."]
         if command == "help":
             return ["Commands: north/south/east/west, look, map, inventory, "
-                    "use potion, fight, sneak, descend, quit"]
+                    "use <item>, fight, sneak, descend, quit"]
         if command == "look":
             return [self.floor.get_room(self.player.current_room).describe()]
         if command == "map":
@@ -201,6 +201,11 @@ class Game:
         Returns:
             list[str]: The result of the sneak, plus the fight if caught.
         """
+        if self.player.smoke_active and not self.pending.is_boss:
+            self.player.smoke_active = False
+            name, self.pending = self.pending.name, None
+            return [f"The smoke bomb fills the air and you slip past the {name}. "
++                    "Safe, but no points."]
         roll = self.rng.randint(1, 11)
         if self.pending.resolve_sneak(self.player, roll) == "escaped":
             name, self.pending = self.pending.name, None
