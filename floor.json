@@ -36,7 +36,7 @@
             },
             {
                 "room_id": "F1_R5",
-                "description": "A spiral stairwell leading down into the dark.",
+                "description": "A spiral stairwell leading down into the dark. (type descend to go down the stairs)",
                 "exits": {"south": "F1_R4"},
                 "contents": ["stairs"],
                 "encounter_slot": false
@@ -80,7 +80,7 @@
             },
             {
                 "room_id": "F2_R5",
-                "description": "A massive underground chamber illuminated by eerie blue flames.",
+                "description": "A massive underground chamber illuminated by eerie blue flames.(type descend to go down the stairs)",
                 "exits": {"south": "F2_R4"},
                 "contents": ["treasure", "stairs"],
                 "encounter_slot": false
