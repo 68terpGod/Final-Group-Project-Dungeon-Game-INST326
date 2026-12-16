@@ -83,7 +83,7 @@ class Encounter:
         self.is_boss = is_boss
         
     def resolve_fight(self, player, roll=None, extra_difficulty=0):
-        """Rolls a number from 1-10 and adds 1 if the player has a sword.
+        """Rolls a number from 1-10 and adds 2 if the player has a sword.
         The player wins if the total is greater than the difficulty.
 
         Args:
@@ -96,7 +96,7 @@ class Encounter:
         """
         strength = roll if roll is not None else random.randint(1, 10)
         if player.sword:
-            strength += 1
+            strength += 2
         return "win" if strength > self.difficulty + extra_difficulty else "lose"
         
     def resolve_sneak(self, player, roll=None):

@@ -68,7 +68,7 @@
                 "room_id": "F2_R3",
                 "description": "A forgotten burial chamber filled with broken sarcophagi.",
                 "exits": {"north": "F2_R1", "east": "F2_R4"},
-                "contents": ["potion", "smokebomb"],
+                "contents": ["potion", "sword"],
                 "encounter_slot": false
             },
             {

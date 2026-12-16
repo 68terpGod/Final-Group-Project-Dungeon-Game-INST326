@@ -173,6 +173,17 @@ class Game:
                                 f"reward {monster.reward}) blocks the way! "
                                 f"Type fight or sneak.")
         return messages
+    
+    def _roll_text(self, roll):
+        """Words for a fight roll, showing the sword's bonus if the player has one.
+
+        Args:
+            roll (int): The die roll, 1-10, before the sword's bonus.
+
+        Returns:
+            str: "You rolled 7", or "You rolled 7 (+2 sword)" with a sword.
+        """
+        return f"You rolled {roll}" + (" (+2 sword)" if self.player.sword else "")
 
     def fight(self, extra_difficulty=0):
         """Resolves a fight with the pending monster and updates the player.
@@ -191,11 +202,11 @@ class Game:
             self.player.record_win()
             before = self.player.score
             self.player.add_points(monster.reward)
-            return [f"You rolled {roll} and defeated the {monster.name}! "
+            return [f"{self._roll_text(roll)} and defeated the {monster.name}! "
                     f"+{self.player.score - before} points "
                     f"(streak {self.player.streak})."]
         self.player.lose_life()
-        return [f"You rolled {roll} and lost to the {monster.name}. "
+        return [f"{self._roll_text(roll)} and lost to the {monster.name}. "
                 f"You lose a life and your streak resets."]
 
     def sneak(self):
