@@ -15,7 +15,7 @@ def load_encounters(path="encounters.json"):
     ]
 
 
-def load_floors(path="floor.json", encounters=None):
+def load_floors(path="floors.json", encounters=None):
     """Reads floor.json and returns a list of Floor objects, sorted by floor number.
 
     Args:
