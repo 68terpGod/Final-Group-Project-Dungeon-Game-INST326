@@ -62,7 +62,7 @@
                 "description": "A narrow burial passage. Faint whispers echo behind the walls.",
                 "exits": {"west": "F2_R1", "north": "F2_R4"},
                 "contents": ["treasure", "trap"],
-                "encounter_slot": false
+                "encounter_slot": true
             },
             {
                 "room_id": "F2_R3",

@@ -134,7 +134,10 @@ class Game:
         if command in ("fight", "sneak"):
             if self.pending is None:
                 return ["There is nothing here to " + command + "."]
-            return self.fight() if command == "fight" else self.sneak()
+            if command == "fight":
+                self.player.smoke_active = False
+                return self.fight()
+            return self.sneak()
         if self.pending is not None:
             return [f"The {self.pending.name} blocks your way! Type fight or sneak."]
         if command in DIRECTIONS:
@@ -207,8 +210,7 @@ class Game:
         if self.player.smoke_active and not self.pending.is_boss:
             self.player.smoke_active = False
             name, self.pending = self.pending.name, None
-            return [f"The smoke bomb fills the air and you slip past the {name}. "
-+                    "Safe, but no points."]
+            return [f"The smoke bomb fills the air and you slip past the {name}. " + "Safe, but no points."]
         roll = self.rng.randint(1, 11)
         if self.pending.resolve_sneak(self.player, roll) == "escaped":
             name, self.pending = self.pending.name, None

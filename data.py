@@ -2,6 +2,7 @@
 
 import json
 from dungeon import Room, Floor, Encounter
+from errors import InvalidFloorError
 
 
 def load_encounters(path="encounters.json"):
