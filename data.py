@@ -6,7 +6,14 @@ from errors import InvalidFloorError
 
 
 def load_encounters(path="encounters.json"):
-    """Reads encounters.json and returns a list of Encounter objects."""
+    """Reads encounters.json and returns a list of Encounter objects.
+    
+    Args:
+        path: path to the floor JSON file
+    
+    Returns:
+        Encounter: A list of encounter objects 
+        """
     with open(path, "r", encoding="utf-8") as file:
         encounter_data = json.load(file)
     return [
