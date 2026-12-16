@@ -7,6 +7,8 @@ import director
 from errors import InvalidItemError, InvalidMoveError
 from timer import Timer
 
+BOSS_HEALTH = 3
+BOSS_HIT_ROLL = 6
 DIRECTIONS = {"north", "south", "east", "west"}
 
 
@@ -32,7 +34,8 @@ class Game:
         self.rng = rng or random.Random()
         self.current_floor = 0
         self.timer = Timer(self.floor.time_limit, clock)
-        self.pending = None          # the monster currently blocking the player
+        self.pending = None
+        self.boss_health = 0 
         self.over = False
         self.won = False
         self.player.current_room = self.floor.start_room
@@ -112,25 +115,32 @@ class Game:
         if command == "quit":
             self.over = True
             return ["You give up and flee the dungeon."]
+        
         if command == "help":
             return ["Commands: north/south/east/west, look, map, inventory, "
                     "use <item>, fight, sneak, descend, quit"]
+        
         if command == "look":
             return [self.floor.get_room(self.player.current_room).describe()]
+        
         if command == "map":
             visited, total = self.floor.rooms_explored()
             return [f"Floor {self.floor.number}: explored {visited}/{total} rooms."]
+        
         if command == "inventory":
             items = ", ".join(self.player.inventory) or "empty"
             key = "yes" if self.player.has_key else "no"
             return [f"Inventory: {items}. Key: {key}."]
+        
         if command == "use":
             try:
                 return [self.player.use_item(arg or "")]
             except InvalidItemError as error:
                 return [str(error)]
+            
         if command == "unknown":
             return ["I don't understand that. Type help."]
+        
         if command in ("fight", "sneak"):
             if self.pending is None:
                 return ["There is nothing here to " + command + "."]
@@ -138,8 +148,10 @@ class Game:
                 self.player.smoke_active = False
                 return self.fight()
             return self.sneak()
+        
         if self.pending is not None:
             return [f"The {self.pending.name} blocks your way! Type fight or sneak."]
+        
         if command in DIRECTIONS:
             try:
                 room = self.floor.move(self.player, command)
@@ -161,6 +173,15 @@ class Game:
         """
         messages = [room.describe()]
         messages += room.take_contents(self.player)
+        boss = self.floor.boss
+        if (boss is not None and not self.floor.boss_defeated
+                and "stairs" in room.contents and self.player.lives > 0):
+            self.pending = boss
+            self.boss_health = BOSS_HEALTH
+            messages.append(f"{boss.name} rises to guard the stairs! He must be wounded "
+                            f"{BOSS_HEALTH} times to fall, and you cannot sneak past him. "
+                            f"Type fight.")
+            return messages
         if room.encounter_slot and self.player.lives > 0:
             room.encounter_slot = False
             monster = director.choose_encounter(
@@ -195,6 +216,8 @@ class Game:
         Returns:
             list[str]: The result of the fight.
         """
+        if self.pending.is_boss:
+            return self.boss_round()
         monster, self.pending = self.pending, None
         roll = self.rng.randint(1, 10)
         result = monster.resolve_fight(self.player, roll, extra_difficulty)
@@ -209,6 +232,47 @@ class Game:
         return [f"{self._roll_text(roll)} and lost to the {monster.name}. "
                 f"You lose a life and your streak resets."]
 
+    def boss_round(self):
+        """Fights one round against the pending boss.
+
+        Rolls a die from 1-10 and adds 2 if the player has a sword.
+        A total of BOSS_HIT_ROLL or more wounds the boss; a lower total costs
+        the player a life and resets their streak. The boss falls after
+        BOSS_HEALTH wounds, which marks the floor's boss as defeated, awards his
+        reward points and unlocks the stairs.
+
+        Args:
+            None.
+
+        Returns:
+            list[str]: What happened this round: a wound, a lost life, or the
+            final blow.
+        """
+
+        boss = self.pending
+        raw = self.rng.randint(1, 10)
+        bonus = 2 if self.player.sword else 0
+        rolled = self._roll_text(raw)
+        if raw + bonus < BOSS_HIT_ROLL:
+            self.player.lose_life()
+            needed = f"{self.boss_health} more wound" + ("" if self.boss_health == 1 else "s")
+            return [(f"{rolled}. {boss.name} hits you back! You lose a life and your "
+                    f"streak resets. ({needed} needed)")]
+        self.boss_health -= 1
+        if self.boss_health > 0:
+            return [(f"{rolled} and wound {boss.name}! "
+                    f"{self.boss_health} more to go.")]
+        self.pending = None
+        self.floor.boss_defeated = True
+        self.player.record_win()
+        before = self.player.score
+        self.player.add_points(boss.reward)
+        ending = ("Type descend to leave the dungeon once and for all." if self.player.has_key
+                  else "You still need this floor's key.")
+        return [(f"{rolled} and land the final blow! {boss.name} falls. "
+                f"+{self.player.score - before} points (streak {self.player.streak}). "
+                f"The stairs are no longer guarded. {ending}")]
+    
     def sneak(self):
         """Tries to sneak past the pending monster; a failed sneak starts a harder fight.
 
@@ -218,7 +282,9 @@ class Game:
         Returns:
             list[str]: The result of the sneak, plus the fight if caught.
         """
-        if self.player.smoke_active and not self.pending.is_boss:
+        if self.pending.is_boss:
+            return [f"There is no sneaking past {self.pending.name}. Type fight."]
+        if self.player.smoke_active:
             self.player.smoke_active = False
             name, self.pending = self.pending.name, None
             return [f"The smoke bomb fills the air and you slip past the {name}. " + "Safe, but no points."]
