@@ -1,5 +1,6 @@
 import random
-from errors import InvalidMoveError
+from collections import deque
+from errors import InvalidFloorError, InvalidMoveError
 
 class Room:
     def __init__(self, room_id, description, exits, contents, encounter_slot):
@@ -48,7 +49,7 @@ class Room:
             if item == "key":
                 player.has_key = True
                 messages.append("You pick up the floor KEY.")
-            elif item in ("potion", "sword"):
+            elif item in ("potion", "sword", "smokebomb"):
                 player.inventory.append(item)
                 messages.append(f"You pick up a {item}.")
             elif item == "treasure":
@@ -82,7 +83,7 @@ class Encounter:
         self.is_boss = is_boss
         
     def resolve_fight(self, player, roll=None, extra_difficulty=0):
-        """Rolls a number from 1-10 and adds 1 if the player has a sword.
+        """Rolls a number from 1-10 and adds 2 if the player has a sword.
         The player wins if the total is greater than the difficulty.
 
         Args:
@@ -95,7 +96,7 @@ class Encounter:
         """
         strength = roll if roll is not None else random.randint(1, 10)
         if player.sword:
-            strength += 1
+            strength += 2
         return "win" if strength > self.difficulty + extra_difficulty else "lose"
         
     def resolve_sneak(self, player, roll=None):
@@ -205,3 +206,50 @@ class Floor:
         visited = sum( 1 for room in self.rooms.values() if room.visited)
         total = len(self.rooms)
         return (visited, total)
+
+    def validate(self, has_boss=None):
+        """Checks that this floor can actually be played and finished.
+
+        Walks the room exits from the start room, then checks that
+        every room can be reached, some room holds a key, the floor can be left
+        (stairs, or a boss on the final floor), and any boss is marked is_boss.
+        Every problem found is reported together.
+
+        Args:
+            has_boss (bool or None): True if floor.json names a boss for this floor.
+                None means "go by self.boss".
+
+        Returns:
+            None.
+
+        Raises:
+            InvalidFloorError: If the floor has any problem. The message lists them all.
+        """
+        if has_boss is None:
+            has_boss = self.boss is not None
+        if self.start_room not in self.rooms:
+            raise InvalidFloorError(
+                f"Floor {self.number}: start room '{self.start_room}' does not exist.")
+
+        reachable = {self.start_room}
+        queue = deque([self.start_room])
+        while queue:
+            for target in self.rooms[queue.popleft()].exits.values():
+                if target in self.rooms and target not in reachable:
+                    reachable.add(target)
+                    queue.append(target)
+
+        problems = []
+        unreachable = sorted(set(self.rooms) - reachable)
+        if unreachable:
+            problems.append(f"cannot reach {', '.join(unreachable)} from {self.start_room}")
+        if not any("key" in room.contents for room in self.rooms.values()):
+            problems.append("no room contains a key")
+        if not has_boss and not any("stairs" in room.contents for room in self.rooms.values()):
+            problems.append("no stairs, and no boss to end the floor instead")
+        if self.boss is not None and not self.boss.is_boss:
+            problems.append(f"'{self.boss.name}' is the floor's boss but is not marked is_boss")
+
+        if problems:
+            raise InvalidFloorError(
+                f"Floor {self.number} ({self.name}) is not playable: " + "; ".join(problems) + ".")

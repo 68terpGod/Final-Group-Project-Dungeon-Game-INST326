@@ -36,9 +36,9 @@
             },
             {
                 "room_id": "F1_R5",
-                "description": "A spiral stairwell leading down into the dark.",
+                "description": "A spiral stairwell leading down into the dark. (type descend to go down the stairs)",
                 "exits": {"south": "F1_R4"},
-                "contents": ["stairs"],
+                "contents": ["stairs", "smokebomb"],
                 "encounter_slot": false
             }
         ]
@@ -68,7 +68,7 @@
                 "room_id": "F2_R3",
                 "description": "A forgotten burial chamber filled with broken sarcophagi.",
                 "exits": {"north": "F2_R1", "east": "F2_R4"},
-                "contents": ["potion", "treasure"],
+                "contents": ["potion", "sword"],
                 "encounter_slot": false
             },
             {
@@ -80,9 +80,53 @@
             },
             {
                 "room_id": "F2_R5",
-                "description": "A massive underground chamber illuminated by eerie blue flames.",
+                "description": "A massive underground chamber illuminated by eerie blue flames.(type descend to go down the stairs)",
                 "exits": {"south": "F2_R4"},
                 "contents": ["treasure", "stairs"],
+                "encounter_slot": false
+            }
+        ]
+    },
+    {
+        "number": 3,
+        "name": "The Hollow Altar",
+        "start_room": "F3_R1",
+        "time_limit": 120,
+        "boss": "The Hollow King",
+        "rooms":[
+            {
+                "room_id": "F3_R1",
+                "description": "The stairs give way to a hall with dark chanting.",
+                "exits": {"east": "F3_R2", "west": "F3_R3"},
+                "contents": [],
+                "encounter_slot": false
+            },
+            {
+                "room_id": "F3_R2",
+                "description": "A black candle room with dark echoes.",
+                "exits": {"west": "F3_R1", "east": "F3_R4"},
+                "contents": ["treasure"],
+                "encounter_slot": true
+            },
+            {
+                "room_id": "F3_R3",
+                "description": "A chamber with dark markings and rituals.",
+                "exits": {"east": "F3_R1", "west": "F3_R4"},
+                "contents": ["potion", "trap"],
+                "encounter_slot": true
+            },
+            {
+                "room_id": "F3_R4",
+                "description": "The room where two paths converge to dark energy.",
+                "exits": {"west": "F3_R2", "east": "F3_R3", "north": "F3_R5"},
+                "contents": ["treasure", "key"],
+                "encounter_slot": true
+            },
+            {
+                "room_id": "F3_R5",
+                "description": "A room that is carved from the pure darkness of an ancient Evil. It is home to The Hollow King.",
+                "exits": {"south": "F3_R4"},
+                "contents": ["stairs"],
                 "encounter_slot": false
             }
         ]

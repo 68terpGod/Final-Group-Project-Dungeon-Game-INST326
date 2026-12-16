@@ -56,6 +56,7 @@ class Player:
         self.inventory = list(inventory) if inventory is not None else []
         self.current_room = current_room
         self.has_key = has_key
+        self.smoke_active = False
         
     @property
     def sword(self):
@@ -167,5 +168,10 @@ class Player:
                 raise InvalidItemError("Already at full lives; potion was not used.")
             self.lives = min(MAX_LIVES, self.lives + POTION_HEAL_AMOUNT)
             return f"Used {item}. Lives: {self.lives}/{MAX_LIVES}."
-
+        if item.lower() == "smokebomb":
+            if self.smoke_active:
+                self.inventory.append(item)
+                raise InvalidItemError("A smokebomb is already primed; it was not used.")
+            self.smoke_active = True
+            return "You prime the smoke bomb. Your next sneak will succeed."
         return f"Used {item}."
