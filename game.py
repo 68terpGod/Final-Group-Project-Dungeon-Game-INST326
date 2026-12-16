@@ -72,11 +72,14 @@ class Game:
         Returns:
             list[str]: A "TIME'S UP" message, or an empty list if time is left.
         """
-        if not self.timer.expired():
+        if self.timer.expired():
+            self.player.lose_life()
+            self.timer.reset()
+            return ["TIME'S UP! You lose a life and the timer restarts."]
+        left = self.timer.warning()
+        if left is None:
             return []
-        self.player.lose_life()
-        self.timer.reset()
-        return ["TIME'S UP! You lose a life and the timer restarts."]
+        return [f"WARNING: only {left} seconds left on this floor!"]
 
     def handle_command(self, command, arg=None):
         """Runs one parsed command after checking the timer.
