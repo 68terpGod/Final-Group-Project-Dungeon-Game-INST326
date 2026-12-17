@@ -8,6 +8,9 @@ from errors import InvalidFloorError
 def load_encounters(path="encounters.json"):
     """Reads encounters.json and returns a list of Encounter objects.
     
+    Primary Author: Matthew De Leon
+    Claimed Techniques: 4
+    
     Args:
         path: path to the floor JSON file
     
@@ -26,6 +29,8 @@ def load_encounters(path="encounters.json"):
 def load_floors(path="floors.json", encounters=None):
     """Reads floor.json and returns a list of Floor objects, sorted by floor number.
 
+    Primary Author: Matthew De Leon
+    Claimed Techniques: 12
     Args:
         path: path to the floor JSON file
         encounters: list of Encounter objects, used to find each floor's boss by name
