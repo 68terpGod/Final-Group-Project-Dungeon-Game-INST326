@@ -2,6 +2,9 @@
 def target_difficulty(floor_number, streak, lives, time_left, time_limit):
     """Computes the target difficulty from the proposal's rules.
 
+    Primary Author: Connor Strafford 
+    Claimed Techniques: None
+    
     Starts at floor_number * 2, adds 1 for a streak of 3 or more and another 1
     for 5 or more, subtracts 1 at one life left and 1 when under 25% of the
     time is left, then keeps the result between 1 and 8.
@@ -28,6 +31,9 @@ def choose_encounter(floor_number, player, time_left, time_limit, encounters, us
     is closest to the target. Ties: higher reward first, then earlier in the list.
     Does not change the player. Clears `used` if every encounter has been used.
 
+    Primary Author: Connor Stafford 
+    Claimed Techniques: 9
+            
     Args:
         floor_number: 1, 2 or 3
         player: the Player (only lives and streak are read)

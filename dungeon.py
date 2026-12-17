@@ -7,6 +7,8 @@ class Room:
     """A single room on a floor, with exits, items, and a possible encounter"""
     def __init__(self, room_id, description, exits, contents, encounter_slot):
         """Initializing the room class
+        Primary Author: Gianfranco Liendo
+        Claimed Techniques: None
         Args:
             room_id: the name of the room, represented by an String, unique to each room. Ex. "SL_Pe"
             description: A string designed to describe the room to the player. Ex. "You enter a dark, damp room with eery sounds to the right"
@@ -24,7 +26,8 @@ class Room:
     
     def describe(self):
         """Describes the room to the player when they enter it.
-
+        Primary Author: Matthew De Leon
+        Claimed Techniques: None
         Returns:
             a string with the description, the visible contents and the exits
         """
@@ -35,7 +38,8 @@ class Room:
     
     def take_contents(self, player):
         """Applies the room's contents to the player and removes picked-up items.
-
+        Primary Author: Matthew De Leon 
+        Claimed Techniques: None
         key -> player.has_key, potion/sword -> inventory, treasure -> 50 points,
         trap -> lose a life (a trap only fires once). Stairs stay in the room.
 
@@ -69,7 +73,8 @@ class Encounter:
     """A monster the player can fight or try to sneak past"""
     def __init__(self, name, difficulty, reward, alertness, floors, is_boss):
         """Initializes the encounter class. An instance of this class is a monster that the player could face
-        
+        Primary Author: Speedjay Leon
+        Claimed Techniques: None
         Args:
             Name: the name of the monster. Ex. "Golbin", "Minotaur"
             Difficulty: An int from 1-8. Higher numbers are harder to beat
@@ -88,7 +93,8 @@ class Encounter:
     def resolve_fight(self, player, roll=None, extra_difficulty=0):
         """Rolls a number from 1-10 and adds 2 if the player has a sword.
         The player wins if the total is greater than the difficulty.
-
+        Primary Author: Matthew De Leon
+        Claimed Techniques: None
         Args:
             player: the Player in the dungeon
             roll: optional fixed roll (used by tests and seeded games)
@@ -105,7 +111,8 @@ class Encounter:
     def resolve_sneak(self, player, roll=None):
         """Rolls a number 1-11. If the roll is at least the monster's alertness,
         the player sneaks past. Bosses can't be snuck past.
-
+        Primary Author: Speedjay Navarro
+        Claimed Techniques: None
         Args:
             player: the Player in the dungeon
             roll: optional fixed roll (used by tests and seeded games)
@@ -123,7 +130,8 @@ class Floor:
     def __init__(self, number, name, rooms, start_room, time_limit, boss):
         """Initializes the floor class. The floor class will be used to represent
         one of the three levels integrated into the game.
-        
+        Primary Author: Gianfranco Liendo
+        Claimed Techniques: None
         Args:
             number: int representing which floor this instance represents (1, 2, 3)
             name: (str) name of the floor, such as "The Drowned Vaults"
@@ -142,7 +150,8 @@ class Floor:
     
     def get_room(self, room_id):
         """returns the room with the inputted ID if it is in self.rooms for this floor
-        
+        Primary Author: Connor Stafford
+        Claimed Techniques: None
         Args:
             room_id: (str) the ID for the room that the user is searching for
             
@@ -158,7 +167,8 @@ class Floor:
     
     def move(self, player, direction):
         """Checks that the room the player is currently in has an exit in that direction
-        
+        Primary Author: Speedjay Navarro
+        Claimed Techniques: None
         Args: 
             player: instance of the player class that the user is playing on.
             direction: (str) The direction the user wants to move (north, south, east, west)
@@ -185,6 +195,9 @@ class Floor:
     def can_descend(self, player):
         """Checks if the player is standing in the stairs room with the key to the next floor.
         
+        Primary Author: Speedjay Navarro 
+        Claimed Techniques: None
+        
         Args: 
             Player: instance of the player class
             
@@ -204,6 +217,9 @@ class Floor:
         """Used by the end screen and the map command. Shows the user how many rooms they have visited
         on this floor.
         
+        Primary Author: Speedjay Navarro
+        Claimed Techniques: None
+        
         Returns:
             tuple: represents how many rooms they have visited compared to how many rooms there are. Ex. (5, 8)
         """
@@ -213,7 +229,8 @@ class Floor:
 
     def validate(self, has_boss=None):
         """Checks that this floor can actually be played and finished.
-
+        Primary Author: Speedjay Navarro
+        Claimed Techniques: 2;3;7
         Walks the room exits from the start room, then checks that
         every room can be reached, some room holds a key, the floor can be left
         (stairs, or a boss on the final floor), and any boss is marked is_boss.

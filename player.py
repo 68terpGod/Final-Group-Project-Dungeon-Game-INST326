@@ -71,7 +71,7 @@ class Player:
         Returns:
             bool: True if 'sword' is in inventory, otherwise False.
         """
-        return True if "sword" in self.inventory else False
+        return "sword" in self.inventory
     
     def __str__(self):
         """Return a readable summary of the player's current state.
@@ -111,6 +111,9 @@ class Player:
         """
         Add one to the win streak and update best_streak.
         
+        Primary Author: Gianfranco Liendo
+        Claimed Techniques: None
+                
         Returns: 
             int: the updated version of the streak (self.streak + 1)
         """
@@ -145,7 +148,7 @@ class Player:
         """Use an item from inventory if present and apply its effect.
 
         Primary author: Zachary Levin
-        Claimed techniques: none
+        Claimed techniques: 8
 
         Args:
             name (str): Name of the item the player wants to use.

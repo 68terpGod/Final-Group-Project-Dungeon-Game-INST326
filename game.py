@@ -16,7 +16,8 @@ class Game:
     """Runs the rules that connect the player, floors, timer and encounter"""
     def __init__(self, player, floors, encounters, rng=None, clock=time.monotonic):
         """Sets up a new game on floor 1.
-
+        Primary Author: Gianfranco Liendo
+        Claimed Techniques: None
         Args:
             player (Player): The player.
             floors (list[Floor]): The floors, from data.load_floors().
@@ -45,7 +46,8 @@ class Game:
     @property
     def floor(self):
         """The floor the player is on.
-
+        Primary Author: Gianfranco Liendo
+        Claimed Techniques: None
         Args:
             None.
 
@@ -56,7 +58,8 @@ class Game:
 
     def start(self):
         """Builds the messages shown when a floor starts.
-
+        Primary Author: Matthew De Leon
+        Claimed Techniques: None
         Args:
             None.
 
@@ -69,7 +72,8 @@ class Game:
 
     def check_time(self):
         """If the floor timer ran out, takes a life and restarts the timer.
-
+        Primary Author: Speedjay Navarro
+        Claimed Techniques: None
         Args:
             None.
 
@@ -235,7 +239,8 @@ class Game:
 
     def boss_round(self):
         """Fights one round against the pending boss.
-
+        Primary Author: Speedjay Navarro
+        Claimed Techniques: 1;3;11
         Rolls a die from 1-10 and adds 2 if the player has a sword.
         A total of BOSS_HIT_ROLL or more wounds the boss; a lower total costs
         the player a life and resets their streak. The boss falls after

@@ -9,6 +9,9 @@ class Timer:
         """
         Starts a countdown. 
         
+        Primary Author: Gianfranco Liendo
+        Claimed techniques: 2
+        
         Args: 
             limit(int): Seconds the countdown starts with 
             clock(callable): function that returns the time in seconds
@@ -27,6 +30,9 @@ class Timer:
         """
         returns the seconds left on the countdown
         
+        Primary Author: Gianfranco Liendo
+        Claimed Techniques: None
+        
         Args:
             None
         
@@ -39,6 +45,9 @@ class Timer:
         """
         checks if the time is up
         
+        Primary Author: Gianfranco Liendo
+        Claimed Techniques: None
+        
         Args: 
             None
             
@@ -50,6 +59,9 @@ class Timer:
     def reset(self, seconds = None):
         """
         restarts the countdown, optionally has a new time limit for new floors
+        
+        Primary Author: Gianfranco Liendo
+        Claimed Techniques: None
         
         Args: 
             seconds (int or None): New time limit in seconds
@@ -66,6 +78,9 @@ class Timer:
         """
         Records warning thresholds that have already been reached
         
+        Primary Author: Gianfranco Liendo
+        Claimed Techniques: None
+                
         Side Effects:
             Stores every treshold at or above the remaining time in self.warned
         """
@@ -76,7 +91,10 @@ class Timer:
     def warning(self):
         """
         Checks whether a new warning threshold has been crossed
-    
+
+        Primary Author: Gianfranco Liendo
+        Claimed Techniques: None
+        
         Returns:
             remaining (float): Remaining time in seconds if at least one new
             threshold has been crossed
@@ -93,6 +111,9 @@ class Timer:
     def set_remaining(self, seconds):
         """
         Set the timer so that a given number of seconds are left
+        
+        Primary Author: Speedjay Navarro
+        Claimed Techniques: None
         
         Args:
             seconds (float): Time remaining in seconds between 0 and self.limit
