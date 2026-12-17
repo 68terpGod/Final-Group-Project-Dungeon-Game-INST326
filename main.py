@@ -1,3 +1,4 @@
+"""Command line entry point: parse input and runs the game loop"""
 import argparse
 import random
 import re

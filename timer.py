@@ -1,15 +1,16 @@
+"""A countdown timer with one time low-time warnings"""
 import time
 
 WARNING_LEVELS = (30, 10)
 
 class Timer:
-    
+    """A countdown clock that can warn once at each low-time threshold"""
     def __init__(self, limit, clock = time.monotonic, warn_at = WARNING_LEVELS):
         """
         Starts a countdown. 
         
         Args: 
-            limit(int): 
+            limit(int): Seconds the countdown starts with 
             clock(callable): function that returns the time in seconds
             warn_at(tuple of int): seconds left at which warning() reports once
         

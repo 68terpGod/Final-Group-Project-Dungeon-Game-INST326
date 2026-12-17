@@ -1,3 +1,4 @@
+"""Chooses which encounter appears, based on player performance"""
 def target_difficulty(floor_number, streak, lives, time_left, time_limit):
     """Computes the target difficulty from the proposal's rules.
 

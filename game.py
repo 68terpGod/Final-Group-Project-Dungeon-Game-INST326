@@ -13,6 +13,7 @@ DIRECTIONS = {"north", "south", "east", "west"}
 
 
 class Game:
+    """Runs the rules that connect the player, floors, timer and encounter"""
     def __init__(self, player, floors, encounters, rng=None, clock=time.monotonic):
         """Sets up a new game on floor 1.
 

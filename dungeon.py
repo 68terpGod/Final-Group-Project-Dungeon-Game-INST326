@@ -1,8 +1,10 @@
+"""Rooms, encounters, and floors that make up the dungeon"""
 import random
 from collections import deque
 from errors import InvalidFloorError, InvalidMoveError
 
 class Room:
+    """A single room on a floor, with exits, items, and a possible encounter"""
     def __init__(self, room_id, description, exits, contents, encounter_slot):
         """Initializing the room class
         Args:
@@ -64,6 +66,7 @@ class Room:
         return messages
         
 class Encounter:
+    """A monster the player can fight or try to sneak past"""
     def __init__(self, name, difficulty, reward, alertness, floors, is_boss):
         """Initializes the encounter class. An instance of this class is a monster that the player could face
         
@@ -116,6 +119,7 @@ class Encounter:
         return "caught" if self.alertness > sneak else "escaped"
 
 class Floor:
+    """One level of the dungeon: Its rooms, time limit and optional boss"""
     def __init__(self, number, name, rooms, start_room, time_limit, boss):
         """Initializes the floor class. The floor class will be used to represent
         one of the three levels integrated into the game.
