@@ -160,7 +160,14 @@ class Player:
         )
         if found_index is None:
             raise InvalidItemError(f"Item '{name}' is not in inventory.")
-
+        
+        item = self.inventory[found_index]
+        if item.lower() not in ("potion", "smokebomb"):
+            raise InvalidItemError(
+                f"The {item} can't be used.It works while you carry it."
+            )
+        self. inventory.pop(found_index)
+        
         item = self.inventory.pop(found_index)
         if item.lower() == "potion":
             if self.lives >= MAX_LIVES:

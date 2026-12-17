@@ -6,7 +6,55 @@ with a boss by the name of The Hollow King.
 
 Contribution record: [contributions.csv](contributions.csv)
 
- -Files within the repository-
+-Project Summary-
+Python and setup: Python 3.8 or newer (we ran it on Python 3.13). The game uses 
+only the Python standard library. The only extra package is pytest, needed just 
+to run the tests: pip install pytest. No other setup is needed, but floors.json 
+and encounters.json must be in the folder you run the game from.
+
+Launch Command:
+python main.py
+
+Walkthrough: The 21 commands in Manual test 2 take you through all three floors, 
+defeat the boss and reach the winning ending with a score of 2675. In short: 
+explore each floor, pick up its key, beat or avoid the monsters, then descend.
+
+-Core Capabilities and How to See Them-
+Three floors with rooms, keys, and locked stairs - Pick up the key in the floor 1 
+guard room and descend into floor 2
+
+Countdown timer for each floor - The Time value on the status line counts down and
+running out loses a life and restarts the timer
+
+Lives, win streak and score multiplier - Lives, Streak, and Score are on the status
+line 
+
+Monster encounters - Enter a room with a monster and type fight or sneak
+
+Items - The sword adds plus two to rolls and the potion can be used by typing 
+use potion
+
+Final boss - Enter the floor 3 stairs room and fight The Hollow King, who needs
+3 wounds and cannot be sneaked past
+
+Adaptive encounter selection - Monsters get harder as your streak grows
+
+Significant Original Algorithm: choose_encounter in director.py 
+-The helper first sets a target difficulty: floor number x 2, plus 1 for a streak
+of 3 or more, plus another 1 for a streak of 5 or more, minus 1 at one life left, 
+minus 1 when under 25% of the floor time is left, kept between 1 and 8. 
+-choose_encounter then takes the monsters allowed on the current floor (not bosses), 
+removes those already used, and picks the one whose difficulty is closest to the target. 
+-Ties go to the higher reward, then to the earlier monster in the list. 
+-If every monster has been used, the used list is cleared. It never changes the player.
+
+Algorithm Example: On floor 1 with streak 0, 3 lives and plenty of time, the target 
+is 1 x 2 = 2. The floor 1 monsters have difficulty 1 (Giant Rat), 2 (Goblin), 3 (Drowned Sentry) 
+and 4 (Cave Troll), so the Goblin appears. After a win, the target is still 2. The Giant Rat 
+and Drowned Sentry are each 1 away, so the higher reward wins and the Drowned Sentry (150 vs 50) 
+appears. On floor 3 with a streak of 3, the target is 3 x 2 + 1 = 7, so the Ash Wraith (7) appears.
+
+-Files within the repository-
   
 main.py: Starts the game, reads the commands typed by the player, and prints the status
 line and results
@@ -111,6 +159,7 @@ that rolls a 6 or higher wounds him and he will fall after 3 wounds. A lower rol
 costs a life. 
 
 -Automated Tests-
+Setup: pip install pytest, then run pytest from the repository folder.
 
 test_load_floor one - floors.json loads floor 1 with 5 rooms and a 180 s limit
 
