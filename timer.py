@@ -62,10 +62,25 @@ class Timer:
         self._mark_passed_levels()
         
     def _mark_passed_levels(self):
+        """
+        Records warning thresholds that have already been reached
+        
+        Side Effects:
+            Stores every treshold at or above the remaining time in self.warned
+        """
+        
         remaining = self.remaining()
         self.warned = {level for level in self.warn_at if remaining <= level}
 
     def warning(self):
+        """
+        Checks whether a new warning threshold has been crossed
+    
+        Returns:
+            remaining (float): Remaining time in seconds if at least one new
+            threshold has been crossed
+        """
+        
         remaining = self.remaining()
         crossed = [level for level in self.warn_at
                    if remaining <= level and level not in self.warned]
@@ -75,6 +90,18 @@ class Timer:
         return remaining
 
     def set_remaining(self, seconds):
+        """
+        Set the timer so that a given number of seconds are left
+        
+        Args:
+            seconds (float): Time remaining in seconds between 0 and self.limit
+            inclusive
+            
+        Raises:
+            ValueError: Raised if seconds is less than 0 or greater than
+            self.limit
+        """
+        
         if not 0 <= seconds <= self.limit:
             raise ValueError(f"seconds must be between 0 and {self.limit}")
         self.start_time = self.clock() - (self.limit - seconds)
